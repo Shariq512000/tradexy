@@ -17,6 +17,8 @@ export default function MonthCalendar({ compact }) {
   const start = startingBalance(accounts, selected) || 1;
   const days = byDay(accountTrades);
   const fmt = (v) => (unit === '$' ? money(v, true) : pct((v / start) * 100));
+  // Short form for small calendar cells: whole dollars / 1-decimal %
+  const cellFmt = (v) => (unit === '$' ? (v < 0 ? '-$' : '+$') + Math.abs(Math.round(v)).toLocaleString('en-US') : pct((v / start) * 100, true, 1));
   const years = [...new Set([now.getFullYear() - 2, now.getFullYear() - 1, now.getFullYear(), now.getFullYear() + 1, ...accountTrades.map((t) => +t.date.slice(0, 4))])].sort();
 
   const shift = (d) => { if (view === 'yearly') return setY(y + d); const n = new Date(y, m + d, 1); setY(n.getFullYear()); setM(n.getMonth()); };
@@ -50,7 +52,7 @@ export default function MonthCalendar({ compact }) {
 
       {view === 'monthly' ? (
         <div className="cal">
-          {DAYS.map((d) => <div key={d} className="cal-h">{d}</div>)}<div className="cal-h">WEEK</div>
+          {DAYS.map((d) => <div key={d} className="cal-h">{d}</div>)}<div className="cal-h week-h">WEEK</div>
           {weeks.map((w, wi) => {
             const wNet = w.filter(Boolean).reduce((s, d) => s + (days[iso(d)]?.net || 0), 0);
             const wCount = w.filter(Boolean).reduce((s, d) => s + (days[iso(d)]?.trades.length || 0), 0);
@@ -61,7 +63,7 @@ export default function MonthCalendar({ compact }) {
                 return (
                   <div key={k} className={'cal-cell' + (v ? (v.net >= 0 ? ' win' : ' loss') : '') + (k === today ? ' today' : '')} onClick={() => v && setDay(k)} style={compact ? { minHeight: 52 } : undefined}>
                     <span className="muted">{d.getDate()}</span>
-                    {v && <><b className={v.net >= 0 ? 'green' : 'red'}>{fmt(v.net)}</b><span className="tiny muted">{v.trades.length} trade{v.trades.length > 1 ? 's' : ''}</span></>}
+                    {v && <><b className={v.net >= 0 ? 'green' : 'red'}>{cellFmt(v.net)}</b><span className="tiny muted">{v.trades.length} trade{v.trades.length > 1 ? 's' : ''}</span></>}
                   </div>
                 );
               }),

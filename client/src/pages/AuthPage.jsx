@@ -17,7 +17,7 @@ export default function AuthPage() {
 
   return (
     <div className="auth-wrap">
-      <form className="card col" style={{ width: 380, gap: 12, padding: 28 }} onSubmit={submit}>
+      <form className="card col" style={{ width: '100%', maxWidth: 380, gap: 12, padding: 28 }} onSubmit={submit}>
         <div className="brand" style={{ justifyContent: 'center' }}>
           <img src="/logo.svg" alt="Tradexy" />
           <div><div className="brand-name">Tradexy</div><div className="brand-sub">Trading Journal</div></div>

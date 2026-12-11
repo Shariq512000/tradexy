@@ -114,3 +114,62 @@ table.tbl { width:100%; border-collapse:collapse; font-size:13px; }
 .empty { text-align:center; padding:30px; color:var(--muted); }
 .grade { display:inline-grid; place-items:center; min-width:30px; height:26px; border-radius:7px; font-weight:700; font-size:12px; border:1px solid var(--border); }
 .kbd { border:1px solid var(--border); border-bottom-width:2px; border-radius:5px; padding:0 5px; font-size:11px; }
+
+/* ---------- Responsive ---------- */
+.menu-btn, .menu-close, .side-backdrop { display:none; }
+.date-input { width:150px; }
+.topbar h1 { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.main { overflow-x:hidden; }
+.card { min-width:0; }
+.modal-head { position:sticky; top:-20px; background:var(--card); z-index:2; padding-top:4px; }
+
+/* Tablet & phone: sidebar becomes a slide-out drawer */
+@media (max-width: 900px) {
+  .menu-btn { display:grid; flex-shrink:0; }
+  .sidebar, .sidebar.collapsed { position:fixed; inset:0 auto 0 0; width:260px; z-index:90; transform:translateX(-100%); transition:transform .22s ease; box-shadow:0 0 40px rgba(0,0,0,.25); }
+  .sidebar.open { transform:none; }
+  .sidebar.collapsed .hide-c { display:revert; }
+  .sidebar .collapse-btn { display:none; }
+  .sidebar .menu-close { display:grid; }
+  .side-backdrop { display:block; position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:80; }
+  .content { padding:12px 12px 60px; gap:12px; }
+  .topbar { padding:8px 12px; gap:8px; }
+}
+
+/* Phone */
+@media (max-width: 600px) {
+  body { font-size:13px; }
+  .bal-label { display:none; }
+  .balance-btn { padding:4px 8px; }
+  .card { padding:12px; border-radius:12px; }
+  .stat-value { font-size:22px; }
+  .grid5 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .date-filter .spacer { display:none; }
+  .date-input { width:auto; flex:1 1 calc(50% - 8px); min-width:0; padding:8px; }
+  .date-arrow { display:none; }
+  .date-total { flex-basis:100%; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap:10px; }
+  .stats-grid .stat-value { font-size:20px; }
+  .theme-btn { display:none; }
+  .pill { padding:5px 11px; font-size:12px; }
+  .btn { padding:6px 10px; }
+  .tbl th, .tbl td { padding:8px; }
+
+  /* Modals become full-screen sheets */
+  .overlay { padding:0; place-items:stretch; }
+  .modal { width:100% !important; max-height:100vh; height:100%; border-radius:0; padding:14px; }
+  .modal-head { top:-14px; }
+  .tabs { flex-wrap:nowrap; overflow-x:auto; }
+  .tab { white-space:nowrap; }
+
+  /* Calendar: 7 compact columns, weekly column hidden */
+  .cal { grid-template-columns: repeat(7, minmax(0,1fr)); gap:3px; }
+  .cal-week, .week-h { display:none; }
+  .cal-cell { min-height:46px !important; padding:3px; font-size:9px; border-radius:6px; overflow:hidden; }
+  .cal-cell b { font-size:9px; }
+  .cal-cell .tiny { display:none; }
+
+  /* Floating panels fill the width */
+  .calc-panel { left:8px !important; right:8px; top:60px !important; width:auto !important; max-height:calc(100vh - 70px); overflow:auto; }
+  .tour-panel { left:8px; right:8px !important; bottom:8px !important; width:auto !important; }
+}

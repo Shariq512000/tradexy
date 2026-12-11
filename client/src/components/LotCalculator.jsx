@@ -38,7 +38,7 @@ export default function LotCalculator() {
   );
 
   return (
-    <div className="floating card" style={{ left: pos.x, top: pos.y, width: 420, boxShadow: '0 30px 60px -20px rgba(0,0,0,.35)' }}>
+    <div className="floating card calc-panel" style={{ left: pos.x, top: pos.y, width: 420, boxShadow: '0 30px 60px -20px rgba(0,0,0,.35)' }}>
       <div className="row" style={{ cursor: 'move', marginBottom: 12 }} onMouseDown={onDown}>
         <span style={{ fontSize: 20 }}>🧮</span>
         <div><b>Lot Size Calculator</b><div className="tiny muted">Drag to move · Know your size before you enter</div></div>

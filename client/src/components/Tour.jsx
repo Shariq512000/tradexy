@@ -20,7 +20,7 @@ export default function Tour() {
 
   const [title, body] = TOUR_STEPS[i];
   return (
-    <div className="floating card" style={{ bottom: 24, right: 24, width: 360, boxShadow: '0 30px 60px -20px rgba(0,0,0,.35)', borderTop: '3px solid var(--accent)' }}>
+    <div className="floating card tour-panel" style={{ bottom: 24, right: 24, width: 360, boxShadow: '0 30px 60px -20px rgba(0,0,0,.35)', borderTop: '3px solid var(--accent)' }}>
       <div className="row"><span className="tiny muted">{i + 1} · {TOUR_STEPS.length}</span><span className="spacer" /><button className="icon-btn" onClick={done}>×</button></div>
       <h3 style={{ margin: '6px 0' }}>{title}</h3>
       <p className="small muted" style={{ margin: '0 0 14px' }}>{body}</p>

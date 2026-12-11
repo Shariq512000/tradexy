@@ -31,7 +31,7 @@ export default function Overview() {
     <>
       <DateFilter />
       <DemoBanner />
-      <div className="grid2">
+      <div className="grid2 stats-grid">
         <StatCard title="Total Trades" value={s.total} sub={`${s.wins}W · ${s.losses}L`} subClass="muted" />
         {ui.winRateCard && <StatCard title="Win Rate" value={s.winRate.toFixed(1) + '%'} sub={s.winRate >= 50 ? 'Above average' : 'Below average'} subClass={s.winRate >= 50 ? 'accent' : 'red'} />}
         <StatCard title="Net P&L" value={money(s.net)} sub={pct(s.netPct)} subClass={s.net >= 0 ? 'accent' : 'red'} />
@@ -41,7 +41,7 @@ export default function Overview() {
 
       {ui.equity && (
         <div className="card">
-          <div className="row">
+          <div className="row wrap">
             <div><div className="card-title">Cumulative P&L</div><span className="stat-value accent" style={{ fontSize: 26 }}>{pct(s.netPct)}</span> <span className="muted small">{money(s.net, true)}</span></div>
             <span className="spacer" />
             <div style={{ textAlign: 'center', padding: '0 14px' }}><div className="bold accent" style={{ fontSize: 18 }}>{s.wins}</div><div className="tiny muted">WINS</div></div>

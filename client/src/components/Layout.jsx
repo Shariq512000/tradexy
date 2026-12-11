@@ -22,8 +22,10 @@ export default function Layout({ children }) {
   const app = useApp();
   const { user, accounts, accountTrades, selected, settings, ui, setUi, openForm } = app;
   const [collapsed, setCollapsed] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false); // mobile slide-out sidebar
   const [balOpen, setBalOpen] = useState(false);
   const loc = useLocation();
+  useEffect(() => setMenuOpen(false), [loc.pathname]);
   const start = startingBalance(accounts, selected);
   const s = summary(accountTrades, start);
 
@@ -43,15 +45,17 @@ export default function Layout({ children }) {
 
   return (
     <div className="app">
-      <aside className={'sidebar' + (collapsed ? ' collapsed' : '')}>
+      {menuOpen && <div className="side-backdrop" onClick={() => setMenuOpen(false)} />}
+      <aside className={'sidebar' + (collapsed ? ' collapsed' : '') + (menuOpen ? ' open' : '')}>
         <div className="brand">
           <img src="/logo.svg" alt="Tradexy" />
           <div className="hide-c"><div className="brand-name">Tradexy</div><div className="brand-sub">Trading Journal</div></div>
           <span className="spacer" />
-          <button className="icon-btn hide-c" onClick={() => setCollapsed(true)} aria-label="Collapse sidebar">‹</button>
+          <button className="icon-btn hide-c collapse-btn" onClick={() => setCollapsed(true)} aria-label="Collapse sidebar">‹</button>
+          <button className="icon-btn menu-close" onClick={() => setMenuOpen(false)} aria-label="Close menu">×</button>
         </div>
         {collapsed && <button className="icon-btn" style={{ margin: '0 auto 12px' }} onClick={() => setCollapsed(false)} aria-label="Expand sidebar">›</button>}
-        <button className="log-btn" onClick={() => openForm()}><span className="plus">+</span><span className="hide-c">Log Trade</span></button>
+        <button className="log-btn" onClick={() => { setMenuOpen(false); openForm(); }}><span className="plus">+</span><span className="hide-c">Log Trade</span></button>
         {NAV.map(([to, label, Icon]) => (
           <NavLink key={to} to={to} end className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}>
             {({ isActive }) => (<><Icon /><span className="hide-c">{label}</span>{isActive && <span className="dot hide-c" />}</>)}
@@ -73,14 +77,15 @@ export default function Layout({ children }) {
 
       <main className="main">
         <header className="topbar">
+          <button className="icon-btn menu-btn" onClick={() => setMenuOpen(true)} aria-label="Open menu">☰</button>
           <h1>{TITLES[loc.pathname] || 'Tradexy'}</h1>
           <span className="spacer" />
           <div style={{ position: 'relative' }}>
             <button className="balance-btn" onClick={() => setBalOpen((v) => !v)} aria-label="Account Balance">
-              💳 <span className="col" style={{ gap: 0, textAlign: 'left' }}><span className="tiny muted" style={{ fontSize: 9, letterSpacing: '.06em' }}>BALANCE</span><b>{money0(s.balance)}</b></span> ▾
+              💳 <span className="col" style={{ gap: 0, textAlign: 'left' }}><span className="tiny muted bal-label" style={{ fontSize: 9, letterSpacing: '.06em' }}>BALANCE</span><b>{money0(s.balance)}</b></span> ▾
             </button>
             {balOpen && (
-              <div className="card" style={{ position: 'absolute', right: 0, top: 46, width: 260, zIndex: 30 }}>
+              <div className="card" style={{ position: 'absolute', right: 0, top: 46, width: 260, maxWidth: 'calc(100vw - 24px)', zIndex: 30 }}>
                 <div className="card-title">Balance</div>
                 <div className="row small"><span className="muted">Starting</span><span className="spacer" />{money0(start)}</div>
                 <div className="row small"><span className="muted">Net P&L</span><span className="spacer" /><span className={s.net >= 0 ? 'green' : 'red'}>{money0(s.net)} ({pct(s.netPct)})</span></div>
@@ -92,7 +97,7 @@ export default function Layout({ children }) {
               </div>
             )}
           </div>
-          <button className="icon-btn" title="Cycle theme" aria-label="Cycle theme" onClick={cycleTheme}>{THEMES.find((t) => t.id === settings.theme)?.icon || '⚪'}</button>
+          <button className="icon-btn theme-btn" title="Cycle theme" aria-label="Cycle theme" onClick={cycleTheme}>{THEMES.find((t) => t.id === settings.theme)?.icon || '⚪'}</button>
           <button className="icon-btn" title="Position Size Calculator" aria-label="Position Size Calculator" onClick={() => setUi((u) => ({ ...u, calc: !u.calc }))}>🧮</button>
           <button className="icon-btn" title="Settings" aria-label="Settings" onClick={() => setUi((u) => ({ ...u, settings: 'appearance' }))}><IconGear /></button>
         </header>
