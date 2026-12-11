@@ -63,7 +63,11 @@ export function AppProvider({ children }) {
     async deleteTrade(id) { await api(`/trades/${id}`, { method: 'DELETE' }); setTrades((x) => x.filter((t) => t._id !== id)); },
     async deleteSamples() { await api('/trades/samples', { method: 'DELETE' }); setTrades((x) => x.filter((t) => !t.isSample)); },
     async importTrades(account, list) { const r = await api('/trades/bulk', { method: 'POST', body: { account, trades: list } }); setTrades(await api('/trades')); return r.imported; },
-    async upload(files) { const form = new FormData(); [...files].forEach((f) => form.append('files', f)); return (await api('/uploads', { method: 'POST', form })).urls; },
+    async upload(files) { // one image per request: Vercel limits request size to 4.5 MB
+      const urls = [];
+      for (const f of files) { const form = new FormData(); form.append('files', f); urls.push(...(await api('/files', { method: 'POST', form })).urls); }
+      return urls;
+    },
   };
 
   const accountsById = useMemo(() => Object.fromEntries(accounts.map((a) => [a._id, a])), [accounts]);

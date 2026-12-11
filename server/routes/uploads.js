@@ -1,24 +1,30 @@
 import { Router } from 'express';
 import multer from 'multer';
-import path from 'path';
 import crypto from 'crypto';
-import { fileURLToPath } from 'url';
+import File from '../models/File.js';
+import auth from '../middleware/auth.js';
 
-const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'uploads');
-const storage = multer.diskStorage({
-  destination: dir,
-  filename: (_req, file, cb) => cb(null, crypto.randomUUID() + (path.extname(file.originalname).toLowerCase() || '.png')),
-});
+// Vercel caps request bodies at 4.5 MB, so the client uploads one (compressed) image per request.
 const upload = multer({
-  storage,
-  limits: { fileSize: 8 * 1024 * 1024, files: 10 },
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 4 * 1024 * 1024, files: 10 },
   fileFilter: (_req, file, cb) => cb(null, /^image\/(png|jpe?g|webp)$/.test(file.mimetype)),
 });
 
 const router = Router();
-// Chart screenshots: returns public URLs to store on the trade.
-router.post('/', upload.array('files', 10), (req, res) => {
-  res.status(201).json({ urls: (req.files || []).map((f) => `/uploads/${f.filename}`) });
+
+router.post('/', auth, upload.array('files', 10), async (req, res) => {
+  const docs = await File.insertMany((req.files || []).map((f) => ({
+    key: crypto.randomUUID(), user: req.userId, contentType: f.mimetype, size: f.size, data: f.buffer,
+  })));
+  res.status(201).json({ urls: docs.map((d) => `/api/files/${d.key}`) });
+});
+
+// Public read by unguessable key, so <img src> works without an auth header.
+router.get('/:key', async (req, res) => {
+  const f = await File.findOne({ key: req.params.key });
+  if (!f) return res.status(404).end();
+  res.set('Content-Type', f.contentType).set('Cache-Control', 'private, max-age=31536000, immutable').send(f.data);
 });
 
 export default router;
